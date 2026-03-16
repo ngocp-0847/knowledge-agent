@@ -11,6 +11,7 @@ from src.agent.graph import run_query
 from src.config import settings
 from src.logging import get_logger, setup_logging
 from src.queue.workers import (
+    enqueue_figma_ingestion,
     enqueue_github_ingestion,
     enqueue_slack_ingestion,
     get_job_status,
@@ -50,6 +51,14 @@ class GitHubIngestRequest(BaseModel):
     repos: list[str] | None = Field(
         default=None,
         description="GitHub repos (owner/repo format) to ingest. Defaults to configured repos.",
+    )
+
+
+class FigmaIngestRequest(BaseModel):
+    file_keys: list[str] = Field(
+        ...,
+        min_length=1,
+        description="Figma file keys to ingest.",
     )
 
 
@@ -124,6 +133,22 @@ def ingest_github(request: GitHubIngestRequest) -> IngestResponse:
     except Exception as e:
         logger.error("github_ingest_error", error=str(e))
         raise HTTPException(status_code=500, detail=f"Failed to queue GitHub ingestion: {e}")
+
+
+@app.post("/ingest/figma", response_model=IngestResponse)
+def ingest_figma(request: FigmaIngestRequest) -> IngestResponse:
+    """Trigger Figma file ingestion via background queue."""
+    try:
+        job_id = enqueue_figma_ingestion(request.file_keys)
+        logger.info("figma_ingest_triggered", file_keys=request.file_keys, job_id=job_id)
+        return IngestResponse(
+            job_id=job_id,
+            status="queued",
+            message=f"Figma ingestion queued for files: {', '.join(request.file_keys)}",
+        )
+    except Exception as e:
+        logger.error("figma_ingest_error", error=str(e))
+        raise HTTPException(status_code=500, detail=f"Failed to queue Figma ingestion: {e}")
 
 
 @app.post("/query", response_model=QueryResponse)

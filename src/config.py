@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     github_token: str = ""
     github_repos: str = ""
 
+    # Figma
+    figma_access_token: str = ""
+
     # Chunking
     chunk_size: int = 512
     chunk_overlap: int = 50
