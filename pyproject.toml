@@ -1,0 +1,48 @@
+[project]
+name = "knowledge-agent"
+version = "0.1.0"
+description = "AI Personal Knowledge Agent with multi-source ingestion and LangGraph orchestration"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "openai>=1.60.0",
+    "anthropic>=0.42.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.3.0",
+    "psycopg[binary]>=3.2.0",
+    "pgvector>=0.3.0",
+    "redis>=5.2.0",
+    "rq>=2.1.0",
+    "slack-sdk>=3.34.0",
+    "PyGithub>=2.5.0",
+    "tiktoken>=0.8.0",
+    "structlog>=24.4.0",
+    "httpx>=0.28.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
